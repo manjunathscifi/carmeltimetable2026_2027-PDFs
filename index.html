@@ -121,28 +121,28 @@
         }
 
         .modal {
-    display: none;
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-}
-.modal.active { display: flex; }
-.modal-content {
-    background: white;
-    width: 97vw;
-    max-width: 97vw;
-    height: 94vh;
-    max-height: 94vh;
-    border-radius: 16px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            width: 97vw;
+            max-width: 97vw;
+            height: 94vh;
+            max-height: 94vh;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
         .modal-header {
             padding: 16px 24px;
             background: #f9fafb;
@@ -231,30 +231,42 @@
                 <button class="modal-close" onclick="closePDF()">×</button>
             </div>
             <div class="modal-body">
-                <iframe id="pdfFrame" src=""></iframe>
+                <iframe id="pdfFrame" src="about:blank"></iframe>
             </div>
         </div>
     </div>
 
     <script>
+        // Default zoom level (in percent) for the PDF viewer
+        var PDF_ZOOM = 90;
+
         function openPDF(filename, title) {
+            var modal = document.getElementById('pdfModal');
+            var frame = document.getElementById('pdfFrame');
+
             document.getElementById('modalTitle').textContent = title;
-            document.getElementById('pdfFrame').src = 'pdfs/' + filename;
-            document.getElementById('pdfModal').classList.add('active');
+
+            // Show the modal FIRST so the iframe has a real size
+            modal.classList.add('active');
             document.body.style.overflow = 'hidden';
+
+            // Then load the PDF at 90% zoom (small delay lets the layout settle)
+            setTimeout(function () {
+                frame.src = 'pdfs/' + filename + '#zoom=' + PDF_ZOOM + '&toolbar=1&navpanes=0';
+            }, 50);
         }
 
         function closePDF() {
             document.getElementById('pdfModal').classList.remove('active');
-            document.getElementById('pdfFrame').src = '';
+            document.getElementById('pdfFrame').src = 'about:blank';
             document.body.style.overflow = 'auto';
         }
 
-        document.getElementById('pdfModal').addEventListener('click', function(e) {
+        document.getElementById('pdfModal').addEventListener('click', function (e) {
             if (e.target === this) closePDF();
         });
 
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closePDF();
         });
     </script>
